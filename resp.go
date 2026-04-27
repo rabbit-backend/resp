@@ -40,22 +40,24 @@ func (p *CommandParser) ParseCommand() (*Command, error) {
 		return nil, errors.New("invalid command")
 	}
 
-	cmd := &Command{}
-	cmd.Command, ok = respArray.Value()[0].Value().(string)
-	if !ok {
-		return nil, errors.New("failed to parse command")
+	cmd := &Command{
+		Args: make([]string, 0),
 	}
 
-	args := make([]string, respArray.Len()-1)
-	for i, val := range respArray.Value()[1:] {
-		argument, ok := val.Value().(string)
+	command, ok := respArray.Value()[0].Value().(*common.BulkString)
+	if !ok {
+		return nil, errors.New("failed to parse the command")
+	}
+
+	cmd.Command = command.Value()
+	for _, arg := range respArray.Value()[1:] {
+		arg, ok := arg.Value().(*common.BulkString)
 		if !ok {
 			return nil, errors.New("failed to parse argument")
 		}
 
-		args[i] = argument
+		cmd.Args = append(cmd.Args, arg.Value())
 	}
 
-	cmd.Args = args
 	return cmd, nil
 }
